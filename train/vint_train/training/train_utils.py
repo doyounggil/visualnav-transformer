@@ -673,7 +673,7 @@ def train_nomad(
 
             if i % print_log_freq == 0:
                 losses = _compute_losses_nomad(
-                            ema_model.averaged_model,
+                            model,
                             noise_scheduler,
                             batch_obs_images,
                             batch_goal_images,
@@ -699,7 +699,7 @@ def train_nomad(
 
             if image_log_freq != 0 and i % image_log_freq == 0:
                 visualize_diffusion_action_distribution(
-                    ema_model.averaged_model,
+                    model,
                     noise_scheduler,
                     batch_obs_images,
                     batch_goal_images,
@@ -718,8 +718,7 @@ def train_nomad(
                 )
 
 
-def evaluate_nomad(
-    eval_type: str,
+def evaluate_nomad(eval_type: str, model: nn.Module,
     ema_model: EMAModel,
     dataloader: DataLoader,
     transform: transforms,
@@ -756,7 +755,7 @@ def evaluate_nomad(
         use_wandb (bool): whether to use wandb for logging
     """
     goal_mask_prob = torch.clip(torch.tensor(goal_mask_prob), 0, 1)
-    ema_model = ema_model.averaged_model
+    ema_model.copy_to(model.parameters()); ema_model = model
     ema_model.eval()
     
     num_batches = len(dataloader)
